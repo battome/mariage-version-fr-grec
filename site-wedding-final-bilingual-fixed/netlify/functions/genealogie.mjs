@@ -14,6 +14,7 @@
 //   POST /api/genealogie/logout
 //   GET  /api/genealogie/session             -> 200 si connecté, 401 sinon
 //   GET  /api/genealogie/tree                -> l'arbre (JSON)
+//   GET  /api/genealogie/verifier            -> les propositions à vérifier (JSON), 404 s'il n'y en a pas
 //   GET  /api/genealogie/media/<fichier>     -> une photo
 //   PUT  /api/genealogie/upload/<clé>        -> versement (Authorization: Bearer <jeton>)
 
@@ -102,7 +103,7 @@ export default async (req) => {
     const auth = req.headers.get("authorization") || "";
     if (!token || !safeEqual(auth, `Bearer ${token}`)) return json({ error: "interdit" }, 403);
     const key = route.slice("upload/".length);
-    if (!/^(tree\.json|media\/[A-Za-z0-9_.-]+)$/.test(key)) return json({ error: "clé invalide" }, 400);
+    if (!/^(tree\.json|verifier\.json|media\/[A-Za-z0-9_.-]+)$/.test(key)) return json({ error: "clé invalide" }, 400);
     await store.set(key, await req.arrayBuffer());
     return json({ ok: true, key });
   }
@@ -115,6 +116,14 @@ export default async (req) => {
     const tree = await store.get("tree.json", { type: "text" });
     if (!tree) return json({ error: "arbre absent" }, 404);
     return new Response(tree, {
+      headers: { "content-type": "application/json", "cache-control": "private, no-store" },
+    });
+  }
+
+  if (route === "verifier") {
+    const data = await store.get("verifier.json", { type: "text" });
+    if (!data) return json({ error: "aucune proposition" }, 404);
+    return new Response(data, {
       headers: { "content-type": "application/json", "cache-control": "private, no-store" },
     });
   }

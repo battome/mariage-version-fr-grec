@@ -3,6 +3,7 @@ import { Crosshair, Image as ImageIcon, X } from "lucide-react";
 import type { GMedia, GPerson } from "../types";
 import { fullName, mediaUrl, thumbUrl, years, type Family } from "../model";
 import { Avatar } from "./PersonNode";
+import ProposalBox from "./ProposalBox";
 
 interface Props {
   fam: Family;
@@ -83,6 +84,7 @@ export default function PersonPanel({ fam, p, onSelect, onCenter, onClose }: Pro
       </div>
 
       <div className="px-6 pb-16">
+        {p.proposal && <ProposalBox p={p.proposal} />}
         {p.events.length > 0 && (
           <Section title="Événements">
             <ol className="relative ml-3 border-l border-[var(--g-line)]">

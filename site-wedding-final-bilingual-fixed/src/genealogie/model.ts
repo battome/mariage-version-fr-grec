@@ -1,4 +1,4 @@
-import type { GPerson, GTree } from "./types";
+import type { GChange, GConfidence, GPerson, GProposal, GTree, GVerifier } from "./types";
 
 export const mediaUrl = (file?: string) => (file ? `/api/genealogie/media/${encodeURIComponent(file)}` : undefined);
 
@@ -86,6 +86,64 @@ export class Family {
     while (out[0] !== from) out.unshift(prev.get(out[0])!);
     return out;
   }
+}
+
+export const CONFIDENCE: Record<GConfidence, string> = {
+  acte: "Acte lu",
+  fort: "Preuve forte",
+  moyen: "Preuve moyenne",
+  faible: "Arbre tiers, non vérifié",
+  conteste: "Contesté",
+};
+
+export const KIND: Record<GProposal["kind"], string> = {
+  ajout: "Ajout proposé",
+  modif: "Correction proposée",
+  suppr: "Suppression proposée",
+  lien: "Parents proposés",
+};
+
+/**
+ * L'arbre tel qu'il serait si toutes les propositions étaient acceptées.
+ * L'arbre d'origine n'est pas touché : chaque personne concernée porte un champ `proposal`.
+ */
+export function mergeProposals(tree: GTree, v: GVerifier): GTree {
+  const out: GTree = structuredClone(tree);
+  const P = out.persons;
+  const touched = new Set<number>();
+
+  for (const a of v.additions) {
+    if (!P[a.child]) continue;
+    P[a.person.id] = structuredClone(a.person);
+    P[a.child].parents.push(a.person.id);
+    touched.add(a.child);
+  }
+  for (const l of v.parentLinks) {
+    const c = P[l.child];
+    if (!c) continue;
+    for (const id of l.parents) if (P[id] && !c.parents.includes(id)) c.parents.push(id);
+    c.proposal = { kind: "lien", confidence: l.confidence, source: l.source, links: l.links };
+    touched.add(l.child);
+  }
+  // Les nouveaux parents forment un couple, avec l'enfant rattaché.
+  for (const id of touched) {
+    const ps = P[id].parents.map((i) => P[i]).filter(Boolean);
+    for (const p of ps) {
+      const spouse = ps.find((q) => q !== p)?.id ?? null;
+      const u = p.unions.find((x) => x.spouse === spouse);
+      if (u) {
+        if (!u.children.includes(id)) u.children.push(id);
+      } else p.unions.push({ spouse, text: "", children: [id] });
+    }
+  }
+  const byId = new Map<number, GChange[]>();
+  for (const c of v.changes) if (P[c.id]) byId.set(c.id, [...(byId.get(c.id) ?? []), c]);
+  for (const [id, changes] of byId) P[id].proposal = { kind: "modif", confidence: changes[0].confidence, changes };
+  for (const r of v.removals) if (P[r.id]) P[r.id].proposal = { kind: "suppr", confidence: r.confidence, source: r.source, links: r.links };
+  // Un parent à supprimer cède la place à celui qui le remplace : il passe en fin de liste.
+  const gone = new Set(v.removals.map((r) => r.id));
+  for (const p of Object.values(P)) if (p.parents.some((i) => gone.has(i))) p.parents.sort((a, b) => Number(gone.has(a)) - Number(gone.has(b)));
+  return out;
 }
 
 const strip = (s: string) =>

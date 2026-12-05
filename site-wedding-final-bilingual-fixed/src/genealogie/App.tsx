@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { GitFork, LayoutList, LogOut, Network, Search, SunMedium } from "lucide-react";
-import { hasSession, loadTree, logout } from "./api";
-import { Family, fullName, matches, years } from "./model";
-import type { GTree } from "./types";
+import { ClipboardCheck, GitFork, LayoutList, LogOut, Network, Search, SunMedium } from "lucide-react";
+import { hasSession, loadTree, loadVerifier, logout } from "./api";
+import { Family, fullName, matches, mergeProposals, years } from "./model";
+import type { GTree, GVerifier } from "./types";
 import Login from "./components/Login";
 import PersonPanel from "./components/PersonPanel";
 import { Avatar } from "./components/PersonNode";
@@ -10,8 +10,9 @@ import VerticalTree from "./views/VerticalTree";
 import FanChart from "./views/FanChart";
 import FreeTree from "./views/FreeTree";
 import Directory from "./views/Directory";
+import Verifier from "./views/Verifier";
 
-type View = "vertical" | "fan" | "free" | "directory";
+type View = "vertical" | "fan" | "free" | "directory" | "verifier";
 
 const VIEWS: { id: View; label: string; icon: typeof Network }[] = [
   { id: "vertical", label: "Vertical", icon: Network },
@@ -53,6 +54,8 @@ export default function App() {
   const [down, setDown] = useState(2);
   const [fanGen, setFanGen] = useState(6);
   const [freeMode, setFreeMode] = useState<"descendants" | "ancestors">("ancestors");
+  const [verifier, setVerifier] = useState<GVerifier | null>(null);
+  const [vFocusId, setVFocusId] = useState<number | null>(null);
 
   useEffect(() => {
     hasSession().then(setAuthed).catch(() => setAuthed(false));
@@ -66,6 +69,8 @@ export default function App() {
         setFocusId((id) => (id != null && t.persons[id] ? id : t.featured[0] ?? t.rootId));
       })
       .catch((e) => setError(String(e.message || e)));
+    // Les propositions à vérifier sont facultatives : sans elles, l'onglet n'apparaît pas.
+    loadVerifier().then(setVerifier).catch(() => setVerifier(null));
   }, [authed]);
 
   useEffect(() => {
@@ -73,8 +78,11 @@ export default function App() {
   }, [view, focusId]);
 
   const fam = useMemo(() => (tree ? new Family(tree) : null), [tree]);
+  // L'arbre proposé : l'arbre actuel avec les ajouts et corrections posés dessus.
+  const proposed = useMemo(() => (tree && verifier ? new Family(mergeProposals(tree, verifier)) : null), [tree, verifier]);
+  const inVerifier = view === "verifier" && proposed != null;
   const focus = fam?.get(focusId);
-  const panel = fam?.get(panelId);
+  const panel = (inVerifier ? proposed : fam)?.get(panelId);
 
   const results = useMemo(() => (fam && query.length > 1 ? fam.all().filter((p) => matches(p, query)).slice(0, 8) : []), [fam, query]);
 
@@ -95,9 +103,10 @@ export default function App() {
 
   const select = (id: number) => {
     setPanelId(id);
-    if (view !== "directory") setFocusId(id);
+    if (view !== "directory" && view !== "verifier") setFocusId(id);
   };
   const center = (id: number) => {
+    if (inVerifier) return setVFocusId(id);
     setFocusId(id);
     if (view === "directory") setView("vertical");
   };
@@ -109,7 +118,13 @@ export default function App() {
           <div className="mr-2">
             <p className="g-accent text-[0.7rem] uppercase tracking-[0.3em] text-[var(--g-gold)]">Arbre de famille</p>
             <h1 className="g-display text-xl leading-tight">
-              {fullName(focus)} <span className="g-accent text-base text-[var(--g-cream-dim)]">{years(focus)}</span>
+              {view === "verifier" ? (
+                "Recherches à vérifier"
+              ) : (
+                <>
+                  {fullName(focus)} <span className="g-accent text-base text-[var(--g-cream-dim)]">{years(focus)}</span>
+                </>
+              )}
             </h1>
           </div>
 
@@ -151,10 +166,24 @@ export default function App() {
 
           <nav className="flex flex-wrap gap-1.5" aria-label="Vue">
             {VIEWS.map((v) => (
-              <button key={v.id} className="g-btn" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+              <button
+                key={v.id}
+                className="g-btn"
+                aria-pressed={view === v.id}
+                onClick={() => {
+                  // Une fiche proposée n'existe pas dans l'arbre actuel : on ferme le panneau en quittant l'onglet.
+                  if (view === "verifier") setPanelId(null);
+                  setView(v.id);
+                }}
+              >
                 <v.icon size={14} /> {v.label}
               </button>
             ))}
+            {verifier && (
+              <button className="g-btn" aria-pressed={view === "verifier"} onClick={() => { setPanelId(null); setView("verifier"); }}>
+                <ClipboardCheck size={14} /> À vérifier
+              </button>
+            )}
           </nav>
 
           <button
@@ -172,7 +201,7 @@ export default function App() {
       </header>
 
       <main className="relative min-h-0 flex-1">
-        {view !== "directory" && (
+        {view !== "directory" && view !== "verifier" && (
           <div className="absolute left-4 top-4 z-20 flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--g-line)] bg-[rgba(11,16,32,0.78)] px-4 py-2 backdrop-blur">
             {view === "vertical" && (
               <>
@@ -207,9 +236,12 @@ export default function App() {
         {view === "fan" && <FanChart fam={fam} focus={focus} generations={fanGen} onSelect={select} />}
         {view === "free" && <FreeTree fam={fam} focus={focus} mode={freeMode} onSelect={select} />}
         {view === "directory" && <Directory fam={fam} query={query} onSelect={select} />}
+        {view === "verifier" && proposed && verifier && (
+          <Verifier v={verifier} fam={proposed} focus={proposed.get(vFocusId) ?? proposed.get(tree!.rootId)!} onFocus={setVFocusId} onSelect={select} onClosePanel={() => setPanelId(null)} />
+        )}
       </main>
 
-      {panel && <PersonPanel key={panel.id} fam={fam} p={panel} onSelect={select} onCenter={center} onClose={() => setPanelId(null)} />}
+      {panel && <PersonPanel key={panel.id} fam={inVerifier ? proposed! : fam} p={panel} onSelect={select} onCenter={center} onClose={() => setPanelId(null)} />}
     </div>
   );
 }

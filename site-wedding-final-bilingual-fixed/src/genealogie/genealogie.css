@@ -16,6 +16,9 @@
   --g-sea: #7fb3c8;
   --g-terracotta: #d38a6a;
   --g-olive: #9aa97a;
+  --g-add: #3f9d62;
+  --g-mod: #d99a2b;
+  --g-del: #cf5b52;
   --g-card: #fbf6ec;
   --g-card-ink: #2a2118;
 }
@@ -139,6 +142,180 @@ body {
 .g-node.is-focus {
   outline: 3px solid var(--g-gold);
   outline-offset: 2px;
+}
+
+/* Arbre proposé : ajouts, corrections, suppressions */
+.g-node.is-prop {
+  position: relative;
+  border-width: 2px;
+  border-left-width: 4px;
+}
+
+.g-node.is-prop-ajout {
+  border-style: dashed;
+  border-color: var(--g-add);
+  background: #f1f8f0;
+}
+
+.g-node.is-prop-modif,
+.g-node.is-prop-lien {
+  border-color: var(--g-mod);
+  background: #fdf6e6;
+}
+
+.g-node.is-prop-suppr {
+  border-color: var(--g-del);
+  background: #fbeceb;
+  opacity: 0.85;
+}
+
+.g-node.is-prop-suppr .g-node-name {
+  text-decoration: line-through;
+}
+
+.g-node.is-conf-faible,
+.g-node.is-conf-conteste {
+  opacity: 0.78;
+}
+
+.g-node-badge {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--g-mod);
+}
+
+.is-prop-ajout .g-node-badge {
+  background: var(--g-add);
+}
+
+.is-prop-suppr .g-node-badge {
+  background: var(--g-del);
+}
+
+.g-conf {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.g-conf.is-acte {
+  color: #8fd6a3;
+}
+
+.g-conf.is-fort {
+  color: #a9d6c4;
+}
+
+.g-conf.is-moyen {
+  color: #e9c46a;
+}
+
+.g-conf.is-faible {
+  color: #c9bfae;
+}
+
+.g-conf.is-conteste {
+  color: #f09a8f;
+}
+
+/* Texte des rapports */
+.g-md h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.7rem;
+  margin: 0 0 1rem;
+  color: var(--g-gold-soft);
+}
+
+.g-md h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.25rem;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--g-line);
+  color: var(--g-gold-soft);
+}
+
+.g-md h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.05rem;
+  margin: 1.4rem 0 0.5rem;
+}
+
+.g-md p,
+.g-md li {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--g-cream-dim);
+}
+
+.g-md p {
+  margin: 0.6rem 0;
+}
+
+.g-md li {
+  margin: 0.3rem 0;
+  list-style: disc;
+}
+
+.g-md strong {
+  color: var(--g-cream);
+  font-weight: 600;
+}
+
+.g-md code {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  word-break: break-all;
+}
+
+.g-md a {
+  color: var(--g-gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.g-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.9rem 0;
+  font-size: 0.85rem;
+}
+
+.g-md th,
+.g-md td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--g-line);
+  color: var(--g-cream-dim);
+}
+
+.g-md th {
+  color: var(--g-gold);
+  font-weight: 600;
+}
+
+.g-md hr {
+  border: 0;
+  border-top: 1px solid var(--g-line);
+  margin: 1.6rem 0;
 }
 
 .g-avatar {

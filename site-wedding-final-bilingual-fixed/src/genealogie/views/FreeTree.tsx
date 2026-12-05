@@ -86,7 +86,7 @@ export default function FreeTree({ fam, focus, mode, onSelect }: Props) {
     });
 
   return (
-    <ZoomCanvas bounds={layout.bounds} focus={{ x: 0, y: 0 }} resetKey={`t-${focus.id}-${mode}`}>
+    <ZoomCanvas bounds={layout.bounds} focus={{ x: 0, y: 0 }} resetKey={`t-${focus.id}-${mode}-${open.size ? 1 : 0}`}>
       {layout.links.map((d, i) => (
         <path key={i} d={d} className="g-link is-strong" />
       ))}

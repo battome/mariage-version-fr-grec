@@ -2,7 +2,7 @@
 //
 //   GENEALOGIE_UPLOAD_TOKEN=… node scripts/genealogie/upload.mjs <dossier> [https://alexiaalexandre.com]
 //
-// <dossier> contient tree.json et media/. Les photos déjà versées sont renvoyées (idempotent).
+// <dossier> contient tree.json et media/, et éventuellement verifier.json (onglet « À vérifier »). Les photos déjà versées sont renvoyées (idempotent).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -40,4 +40,7 @@ await Promise.all(
   }),
 );
 await put("tree.json", path.join(dir, "tree.json"));
-console.log(`versé : tree.json + ${files.length} photos`);
+// Les propositions de l'onglet « À vérifier », si le dossier en contient.
+const verifier = path.join(dir, "verifier.json");
+if (fs.existsSync(verifier)) await put("verifier.json", verifier);
+console.log(`versé : tree.json + ${files.length} photos${fs.existsSync(verifier) ? " + verifier.json" : ""}`);

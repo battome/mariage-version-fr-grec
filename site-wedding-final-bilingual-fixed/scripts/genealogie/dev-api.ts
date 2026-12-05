@@ -1,5 +1,5 @@
 // Fausse API /api/genealogie pour le serveur de développement Vite.
-// Active seulement si GENEALOGIE_LOCAL_DIR pointe vers un dossier contenant tree.json et media/.
+// Active seulement si GENEALOGIE_LOCAL_DIR pointe vers un dossier contenant tree.json et media/ (et, s'il existe, verifier.json).
 // Mot de passe local : GENEALOGIE_PASSWORD (par défaut « dev »).
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +32,12 @@ export default function genealogieDevApi(): Plugin | false {
         if (route === "tree") {
           res.writeHead(200, { "content-type": "application/json" });
           return res.end(fs.readFileSync(path.join(dir, "tree.json")));
+        }
+        if (route === "verifier") {
+          const f = path.join(dir, "verifier.json");
+          if (!fs.existsSync(f)) return send(404, {});
+          res.writeHead(200, { "content-type": "application/json" });
+          return res.end(fs.readFileSync(f));
         }
         if (route.startsWith("media/")) {
           const f = path.join(dir, "media", path.basename(decodeURIComponent(route.slice(6))));

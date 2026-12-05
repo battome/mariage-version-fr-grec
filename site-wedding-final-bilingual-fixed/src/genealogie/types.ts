@@ -53,6 +53,46 @@ export interface GPerson {
   portrait?: string;
   birthYear?: number;
   deathYear?: number;
+  /** Présent seulement dans l'arbre proposé (onglet « À vérifier »). */
+  proposal?: GProposal;
+}
+
+/** Niveau de preuve d'une proposition. */
+export type GConfidence = "acte" | "fort" | "moyen" | "faible" | "conteste";
+
+export interface GLink {
+  label: string;
+  url: string;
+}
+
+export interface GChange {
+  id: number;
+  /** Ce qui change : Naissance, Prénom, Décès… */
+  field: string;
+  old: string;
+  new: string;
+  confidence: GConfidence;
+  source: string;
+  links: GLink[];
+}
+
+export interface GProposal {
+  /** ajout : personne nouvelle ; modif : fiche à corriger ; suppr : fiche à retirer ; lien : parents déjà présents dans l'arbre. */
+  kind: "ajout" | "modif" | "suppr" | "lien";
+  confidence: GConfidence;
+  source?: string;
+  links?: GLink[];
+  changes?: GChange[];
+}
+
+/** Résultat des recherches : propositions posées par-dessus l'arbre, jamais fusionnées d'office. */
+export interface GVerifier {
+  generatedAt: string;
+  docs: { id: string; group: "rapport" | "historique"; title: string; md: string }[];
+  additions: { child: number; person: GPerson }[];
+  parentLinks: { child: number; parents: number[]; confidence: GConfidence; source: string; links: GLink[] }[];
+  changes: GChange[];
+  removals: { id: number; confidence: GConfidence; source: string; links: GLink[] }[];
 }
 
 export interface GTree {
