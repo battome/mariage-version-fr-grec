@@ -2,3 +2,14 @@
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
+
+# L'URL avec accents mène à la page de l'arbre.
+[[redirects]]
+  from = "/g%C3%A9n%C3%A9alogie"
+  to = "/genealogie/"
+  status = 301
+
+[[headers]]
+  for = "/genealogie/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

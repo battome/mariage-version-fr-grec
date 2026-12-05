@@ -1,0 +1,405 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --g-ink: #0b1020;
+  --g-ink-2: #121a30;
+  --g-ink-3: #1b2542;
+  --g-line: rgba(214, 184, 120, 0.28);
+  --g-gold: #d6b878;
+  --g-gold-soft: #e9d6a7;
+  --g-cream: #f6efe2;
+  --g-cream-dim: rgba(246, 239, 226, 0.66);
+  --g-sea: #7fb3c8;
+  --g-terracotta: #d38a6a;
+  --g-olive: #9aa97a;
+  --g-add: #3f9d62;
+  --g-mod: #d99a2b;
+  --g-del: #cf5b52;
+  --g-card: #fbf6ec;
+  --g-card-ink: #2a2118;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(1200px 700px at 50% -10%, #1d2a4d 0%, var(--g-ink) 60%) fixed, var(--g-ink);
+  color: var(--g-cream);
+  font-family: "Lora", serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.g-display {
+  font-family: "Playfair Display", serif;
+}
+
+.g-accent {
+  font-family: "Cormorant Garamond", serif;
+}
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--g-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--g-cream);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.85rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+
+.g-btn:hover {
+  border-color: var(--g-gold);
+  background: rgba(214, 184, 120, 0.08);
+}
+
+.g-btn[aria-pressed="true"] {
+  background: var(--g-gold);
+  border-color: var(--g-gold);
+  color: var(--g-ink);
+}
+
+.g-icon-btn {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--g-line);
+  background: rgba(11, 16, 32, 0.75);
+  color: var(--g-cream);
+  backdrop-filter: blur(6px);
+}
+
+.g-icon-btn:hover {
+  border-color: var(--g-gold);
+}
+
+.g-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  padding: 0.5rem 1rem 0.5rem 2.2rem;
+  color: var(--g-cream);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.g-input:focus {
+  border-color: var(--g-gold);
+  box-shadow: 0 0 0 3px rgba(214, 184, 120, 0.15);
+}
+
+.g-input::placeholder {
+  color: rgba(246, 239, 226, 0.45);
+}
+
+/* Cartes des personnes dans les arbres (SVG foreignObject) */
+.g-node {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 14px;
+  background: var(--g-card);
+  color: var(--g-card-ink);
+  border: 1px solid rgba(42, 33, 24, 0.08);
+  border-left: 4px solid var(--g-olive);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s;
+  overflow: hidden;
+}
+
+.g-node:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
+.g-node.is-m {
+  border-left-color: var(--g-sea);
+}
+
+.g-node.is-f {
+  border-left-color: var(--g-terracotta);
+}
+
+.g-node.is-focus {
+  outline: 3px solid var(--g-gold);
+  outline-offset: 2px;
+}
+
+/* Arbre proposé : ajouts, corrections, suppressions */
+.g-node.is-prop {
+  position: relative;
+  border-width: 2px;
+  border-left-width: 4px;
+}
+
+.g-node.is-prop-ajout {
+  border-style: dashed;
+  border-color: var(--g-add);
+  background: #f1f8f0;
+}
+
+.g-node.is-prop-modif,
+.g-node.is-prop-lien {
+  border-color: var(--g-mod);
+  background: #fdf6e6;
+}
+
+.g-node.is-prop-suppr {
+  border-color: var(--g-del);
+  background: #fbeceb;
+  opacity: 0.85;
+}
+
+.g-node.is-prop-suppr .g-node-name {
+  text-decoration: line-through;
+}
+
+.g-node.is-conf-faible,
+.g-node.is-conf-conteste {
+  opacity: 0.78;
+}
+
+.g-node-badge {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--g-mod);
+}
+
+.is-prop-ajout .g-node-badge {
+  background: var(--g-add);
+}
+
+.is-prop-suppr .g-node-badge {
+  background: var(--g-del);
+}
+
+.g-conf {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.g-conf.is-acte {
+  color: #8fd6a3;
+}
+
+.g-conf.is-fort {
+  color: #a9d6c4;
+}
+
+.g-conf.is-moyen {
+  color: #e9c46a;
+}
+
+.g-conf.is-faible {
+  color: #c9bfae;
+}
+
+.g-conf.is-conteste {
+  color: #f09a8f;
+}
+
+/* Texte des rapports */
+.g-md h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.7rem;
+  margin: 0 0 1rem;
+  color: var(--g-gold-soft);
+}
+
+.g-md h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.25rem;
+  margin: 2rem 0 0.7rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--g-line);
+  color: var(--g-gold-soft);
+}
+
+.g-md h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.05rem;
+  margin: 1.4rem 0 0.5rem;
+}
+
+.g-md p,
+.g-md li {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--g-cream-dim);
+}
+
+.g-md p {
+  margin: 0.6rem 0;
+}
+
+.g-md li {
+  margin: 0.3rem 0;
+  list-style: disc;
+}
+
+.g-md strong {
+  color: var(--g-cream);
+  font-weight: 600;
+}
+
+.g-md code {
+  font-size: 0.8rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  word-break: break-all;
+}
+
+.g-md a {
+  color: var(--g-gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.g-md table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.9rem 0;
+  font-size: 0.85rem;
+}
+
+.g-md th,
+.g-md td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--g-line);
+  color: var(--g-cream-dim);
+}
+
+.g-md th {
+  color: var(--g-gold);
+  font-weight: 600;
+}
+
+.g-md hr {
+  border: 0;
+  border-top: 1px solid var(--g-line);
+  margin: 1.6rem 0;
+}
+
+.g-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #e8dcc6;
+  display: grid;
+  place-items: center;
+  font-family: "Playfair Display", serif;
+  font-size: 0.9rem;
+  color: #7a6448;
+  overflow: hidden;
+}
+
+.g-node-name {
+  font-family: "Playfair Display", serif;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.g-node-sub {
+  font-size: 0.7rem;
+  color: #7a6a58;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-link {
+  fill: none;
+  stroke: var(--g-line);
+  stroke-width: 1.6;
+}
+
+.g-link.is-strong {
+  stroke: rgba(214, 184, 120, 0.6);
+}
+
+/* Panneau de fiche */
+.g-panel {
+  background: linear-gradient(180deg, #141d36 0%, #0e1528 100%);
+  border-left: 1px solid var(--g-line);
+}
+
+.g-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(214, 184, 120, 0.1);
+  border: 1px solid var(--g-line);
+  font-size: 0.78rem;
+  color: var(--g-cream);
+  cursor: pointer;
+}
+
+.g-chip:hover {
+  border-color: var(--g-gold);
+}
+
+.g-fan path {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.g-fan path:hover {
+  opacity: 0.85;
+}
+
+.g-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.g-scroll::-webkit-scrollbar-thumb {
+  background: rgba(214, 184, 120, 0.25);
+  border-radius: 8px;
+}
