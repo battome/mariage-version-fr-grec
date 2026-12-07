@@ -57,6 +57,14 @@ export interface GPerson {
   proposal?: GProposal;
 }
 
+/** Identité stable d'une proposition, pour la validation (calculée dans le navigateur). */
+export interface GKeyed {
+  key?: string;
+  /** Clé de la proposition à valider d'abord (l'enfant d'un ancêtre ajouté). */
+  needs?: string;
+  needsName?: string;
+}
+
 /** Niveau de preuve d'une proposition. */
 export type GConfidence = "acte" | "fort" | "moyen" | "faible" | "conteste";
 
@@ -65,7 +73,7 @@ export interface GLink {
   url: string;
 }
 
-export interface GChange {
+export interface GChange extends GKeyed {
   id: number;
   /** Ce qui change : Naissance, Prénom, Décès… */
   field: string;
@@ -76,7 +84,7 @@ export interface GChange {
   links: GLink[];
 }
 
-export interface GProposal {
+export interface GProposal extends GKeyed {
   /** ajout : personne nouvelle ; modif : fiche à corriger ; suppr : fiche à retirer ; lien : parents déjà présents dans l'arbre. */
   kind: "ajout" | "modif" | "suppr" | "lien";
   confidence: GConfidence;
@@ -90,9 +98,9 @@ export interface GVerifier {
   generatedAt: string;
   docs: { id: string; group: "rapport" | "historique"; title: string; md: string }[];
   additions: { child: number; person: GPerson }[];
-  parentLinks: { child: number; parents: number[]; confidence: GConfidence; source: string; links: GLink[] }[];
+  parentLinks: (GKeyed & { child: number; parents: number[]; confidence: GConfidence; source: string; links: GLink[] })[];
   changes: GChange[];
-  removals: { id: number; confidence: GConfidence; source: string; links: GLink[] }[];
+  removals: (GKeyed & { id: number; confidence: GConfidence; source: string; links: GLink[] })[];
 }
 
 export interface GTree {

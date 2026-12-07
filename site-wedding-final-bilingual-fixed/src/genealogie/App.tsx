@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ClipboardCheck, GitFork, LayoutList, LogOut, Network, Search, SunMedium } from "lucide-react";
-import { hasSession, loadTree, loadVerifier, logout } from "./api";
+import { hasSession, loadTree, loadValides, loadVerifier, logout, saveValides, type Valides } from "./api";
+import { applyValidated, dependents, listItems, remaining, ValidationContext, withKeys } from "./validation";
 import { Family, fullName, matches, mergeProposals, years } from "./model";
 import type { GTree, GVerifier } from "./types";
 import Login from "./components/Login";
@@ -56,6 +57,9 @@ export default function App() {
   const [freeMode, setFreeMode] = useState<"descendants" | "ancestors">("ancestors");
   const [verifier, setVerifier] = useState<GVerifier | null>(null);
   const [vFocusId, setVFocusId] = useState<number | null>(null);
+  const [valides, setValides] = useState<Valides>({});
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     hasSession().then(setAuthed).catch(() => setAuthed(false));
@@ -71,15 +75,21 @@ export default function App() {
       .catch((e) => setError(String(e.message || e)));
     // Les propositions à vérifier sont facultatives : sans elles, l'onglet n'apparaît pas.
     loadVerifier().then(setVerifier).catch(() => setVerifier(null));
+    loadValides().then(setValides).catch((e) => setSaveError(String(e.message || e)));
   }, [authed]);
 
   useEffect(() => {
     if (focusId != null) history.replaceState(null, "", `#vue=${view}&p=${focusId}`);
   }, [view, focusId]);
 
-  const fam = useMemo(() => (tree ? new Family(tree) : null), [tree]);
-  // L'arbre proposé : l'arbre actuel avec les ajouts et corrections posés dessus.
-  const proposed = useMemo(() => (tree && verifier ? new Family(mergeProposals(tree, verifier)) : null), [tree, verifier]);
+  const keyed = useMemo(() => (tree && verifier ? withKeys(tree, verifier) : null), [tree, verifier]);
+  const items = useMemo(() => (tree && keyed ? listItems(tree, keyed) : []), [tree, keyed]);
+  // L'arbre affiché : l'arbre d'origine plus ce qui a été validé à la main.
+  const current = useMemo(() => (tree && keyed ? applyValidated(tree, keyed, valides) : tree), [tree, keyed, valides]);
+  const fam = useMemo(() => (current ? new Family(current) : null), [current]);
+  const todo = useMemo(() => (keyed ? remaining(keyed, valides) : null), [keyed, valides]);
+  // L'arbre proposé : l'arbre affiché avec les propositions restantes posées dessus.
+  const proposed = useMemo(() => (current && todo ? new Family(mergeProposals(current, todo)) : null), [current, todo]);
   const inVerifier = view === "verifier" && proposed != null;
   const focus = fam?.get(focusId);
   const panel = (inVerifier ? proposed : fam)?.get(panelId);
@@ -101,6 +111,18 @@ export default function App() {
       </div>
     );
 
+  const setValid = async (key: string, valid: boolean) => {
+    setBusy(true);
+    setSaveError(null);
+    try {
+      setValides(await saveValides(valid ? [key] : dependents(items, key), valid));
+    } catch (e) {
+      setSaveError(`La validation n'a pas été enregistrée : ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const select = (id: number) => {
     setPanelId(id);
     if (view !== "directory" && view !== "verifier") setFocusId(id);
@@ -112,6 +134,7 @@ export default function App() {
   };
 
   return (
+    <ValidationContext.Provider value={{ valides, busy, error: saveError, setValid }}>
     <div className="flex h-full flex-col">
       <header className="z-30 border-b border-[var(--g-line)] bg-[rgba(11,16,32,0.82)] px-4 py-3 backdrop-blur md:px-6">
         <div className="flex flex-wrap items-center gap-3">
@@ -237,11 +260,12 @@ export default function App() {
         {view === "free" && <FreeTree fam={fam} focus={focus} mode={freeMode} onSelect={select} />}
         {view === "directory" && <Directory fam={fam} query={query} onSelect={select} />}
         {view === "verifier" && proposed && verifier && (
-          <Verifier v={verifier} fam={proposed} focus={proposed.get(vFocusId) ?? proposed.get(tree!.rootId)!} onFocus={setVFocusId} onSelect={select} onClosePanel={() => setPanelId(null)} />
+          <Verifier v={todo!} items={items} fam={proposed} focus={proposed.get(vFocusId) ?? proposed.get(tree!.rootId)!} onFocus={setVFocusId} onSelect={select} onClosePanel={() => setPanelId(null)} />
         )}
       </main>
 
       {panel && <PersonPanel key={panel.id} fam={inVerifier ? proposed! : fam} p={panel} onSelect={select} onCenter={center} onClose={() => setPanelId(null)} />}
     </div>
+    </ValidationContext.Provider>
   );
 }

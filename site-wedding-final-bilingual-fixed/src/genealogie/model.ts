@@ -122,7 +122,7 @@ export function mergeProposals(tree: GTree, v: GVerifier): GTree {
     const c = P[l.child];
     if (!c) continue;
     for (const id of l.parents) if (P[id] && !c.parents.includes(id)) c.parents.push(id);
-    c.proposal = { kind: "lien", confidence: l.confidence, source: l.source, links: l.links };
+    c.proposal = { kind: "lien", confidence: l.confidence, source: l.source, links: l.links, key: l.key };
     touched.add(l.child);
   }
   // Les nouveaux parents forment un couple, avec l'enfant rattaché.
@@ -139,7 +139,7 @@ export function mergeProposals(tree: GTree, v: GVerifier): GTree {
   const byId = new Map<number, GChange[]>();
   for (const c of v.changes) if (P[c.id]) byId.set(c.id, [...(byId.get(c.id) ?? []), c]);
   for (const [id, changes] of byId) P[id].proposal = { kind: "modif", confidence: changes[0].confidence, changes };
-  for (const r of v.removals) if (P[r.id]) P[r.id].proposal = { kind: "suppr", confidence: r.confidence, source: r.source, links: r.links };
+  for (const r of v.removals) if (P[r.id]) P[r.id].proposal = { kind: "suppr", confidence: r.confidence, source: r.source, links: r.links, key: r.key };
   // Un parent à supprimer cède la place à celui qui le remplace : il passe en fin de liste.
   const gone = new Set(v.removals.map((r) => r.id));
   for (const p of Object.values(P)) if (p.parents.some((i) => gone.has(i))) p.parents.sort((a, b) => Number(gone.has(a)) - Number(gone.has(b)));

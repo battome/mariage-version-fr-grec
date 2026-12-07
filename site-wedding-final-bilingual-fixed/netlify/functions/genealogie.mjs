@@ -16,6 +16,8 @@
 //   GET  /api/genealogie/tree                -> l'arbre (JSON)
 //   GET  /api/genealogie/verifier            -> les propositions à vérifier (JSON), 404 s'il n'y en a pas
 //   GET  /api/genealogie/media/<fichier>     -> une photo
+//   GET  /api/genealogie/valides             -> les propositions validées à la main {clé: date}
+//   POST /api/genealogie/valides {keys, valid} -> valide ou annule
 //   PUT  /api/genealogie/upload/<clé>        -> versement (Authorization: Bearer <jeton>)
 
 import { getStore } from "@netlify/blobs";
@@ -111,6 +113,24 @@ export default async (req) => {
   if (!isAuthed(req)) return json({ error: "non connecté" }, 401);
 
   if (route === "session") return json({ ok: true });
+
+  // Les validations vivent à part : un nouveau versement de l'arbre ne les efface pas.
+  if (route === "valides") {
+    const current = (await store.get("valides.json", { type: "json", consistency: "strong" })) || {};
+    if (req.method === "GET") return json(current);
+    if (req.method !== "POST") return json({ error: "méthode refusée" }, 405);
+    const body = await req.json().catch(() => null);
+    const keys = body?.keys;
+    if (!Array.isArray(keys) || keys.length > 500 || !keys.every((k) => typeof k === "string" && k.length <= 600)) {
+      return json({ error: "demande invalide" }, 400);
+    }
+    for (const k of keys) {
+      if (body.valid) current[k] = current[k] || new Date().toISOString();
+      else delete current[k];
+    }
+    await store.setJSON("valides.json", current);
+    return json(current);
+  }
 
   if (route === "tree") {
     const tree = await store.get("tree.json", { type: "text" });

@@ -29,6 +29,21 @@ export default function genealogieDevApi(): Plugin | false {
         if (route === "logout") return send(200, { ok: true }, { "set-cookie": "genealogie_session=; Path=/; Max-Age=0" });
         if (!authed) return send(401, { error: "non connecté" });
         if (route === "session") return send(200, { ok: true });
+        if (route === "valides") {
+          const f = path.join(dir, "valides.json");
+          const current: Record<string, string> = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+          if (req.method === "POST") {
+            let body = "";
+            for await (const c of req) body += c;
+            const { keys, valid } = JSON.parse(body);
+            for (const k of keys) {
+              if (valid) current[k] = current[k] || new Date().toISOString();
+              else delete current[k];
+            }
+            fs.writeFileSync(f, JSON.stringify(current));
+          }
+          return send(200, current);
+        }
         if (route === "tree") {
           res.writeHead(200, { "content-type": "application/json" });
           return res.end(fs.readFileSync(path.join(dir, "tree.json")));
