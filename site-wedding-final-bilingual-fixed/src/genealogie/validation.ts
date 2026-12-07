@@ -33,14 +33,16 @@ export function withKeys(tree: GTree, v: GVerifier): GVerifier {
     const p = a.person.proposal!;
     p.key = keyOf(a.person.id);
     const child = added.get(a.child);
-    if (child) {
-      p.needs = keyOf(a.child);
-      p.needsName = fullName(child.person);
-    }
+    if (child) p.needs = [{ key: keyOf(a.child), name: fullName(child.person) }];
   }
   for (const c of out.changes) c.key = `c:${c.id}:${slug(c.field)}:${slug(c.new)}`;
   for (const r of out.removals) r.key = `s:${r.id}:${slug(tree.persons[r.id] ? fullName(tree.persons[r.id]) : "")}`;
-  for (const l of out.parentLinks) l.key = `l:${l.child}:${l.parents.join("-")}`;
+  // Un rattachement peut relier des personnes elles-mêmes ajoutées : il faut les valider d'abord.
+  const stable = (id: number) => (added.has(id) ? keyOf(id) : String(id));
+  for (const l of out.parentLinks) {
+    l.key = `l:${stable(l.child)}:${l.parents.map(stable).join("-")}`;
+    l.needs = [l.child, ...l.parents].filter((id) => added.has(id)).map((id) => ({ key: keyOf(id), name: fullName(added.get(id)!.person) }));
+  }
   return out;
 }
 
@@ -52,28 +54,31 @@ export interface Item {
   confidence: GConfidence;
   source: string;
   links: GLink[];
-  needs?: string;
-  needsName?: string;
+  needs?: { key: string; name: string }[];
 }
 
 export function listItems(tree: GTree, v: GVerifier): Item[] {
-  const name = (id: number) => (tree.persons[id] ? fullName(tree.persons[id]) : `fiche ${id}`);
+  const added = new Map(v.additions.map((a) => [a.person.id, a.person]));
+  const name = (id: number) => {
+    const p = tree.persons[id] ?? added.get(id);
+    return p ? fullName(p) : `fiche ${id}`;
+  };
   return [
     ...v.additions.map(({ child, person }) => {
       const p = person.proposal!;
       const of = v.additions.find((a) => a.person.id === child)?.person;
       const role = person.sex === "F" ? "Mère" : person.sex === "M" ? "Père" : "Parent";
-      return { key: p.key!, personId: person.id, name: fullName(person), what: `${role} de ${of ? fullName(of) : name(child)}`, confidence: p.confidence, source: p.source ?? "", links: p.links ?? [], needs: p.needs, needsName: p.needsName };
+      return { key: p.key!, personId: person.id, name: fullName(person), what: `${role} de ${of ? fullName(of) : name(child)}`, confidence: p.confidence, source: p.source ?? "", links: p.links ?? [], needs: p.needs };
     }),
     ...v.changes.map((c) => ({ key: c.key!, personId: c.id, name: name(c.id), what: `${c.field} : ${c.old} → ${c.new}`, confidence: c.confidence, source: c.source, links: c.links })),
     ...v.removals.map((r) => ({ key: r.key!, personId: r.id, name: name(r.id), what: "Fiche à supprimer", confidence: r.confidence, source: r.source, links: r.links })),
-    ...v.parentLinks.map((l) => ({ key: l.key!, personId: l.child, name: name(l.child), what: `Rattacher les parents : ${l.parents.map(name).join(" et ")}`, confidence: l.confidence, source: l.source, links: l.links })),
+    ...v.parentLinks.map((l) => ({ key: l.key!, personId: l.child, name: name(l.child), what: `Rattacher les parents : ${l.parents.map(name).join(" et ")}`, confidence: l.confidence, source: l.source, links: l.links, needs: l.needs })),
   ];
 }
 
 /** Annuler un ajout annule aussi les ancêtres validés qui passaient par lui. */
 export function dependents(items: Item[], key: string): string[] {
-  return [key, ...items.filter((i) => i.needs === key).flatMap((i) => dependents(items, i.key))];
+  return [key, ...items.filter((i) => i.needs?.some((n) => n.key === key)).flatMap((i) => dependents(items, i.key))];
 }
 
 const clean = (s: string) => s.replace(/\s*\((?:à confirmer|lecture)[^)]*\)/gi, "").trim();
@@ -113,7 +118,7 @@ export function applyValidated(tree: GTree, v: GVerifier, valides: Valides): GTr
     grew = false;
     for (const a of pending) {
       const { key, needs } = a.person.proposal!;
-      if (ok.has(key!) || (needs && !ok.has(needs))) continue;
+      if (ok.has(key!) || needs?.some((n) => !ok.has(n.key))) continue;
       ok.add(key!);
       additions.push(a);
       grew = true;

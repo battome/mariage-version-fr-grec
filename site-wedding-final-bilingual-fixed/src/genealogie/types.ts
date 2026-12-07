@@ -60,9 +60,8 @@ export interface GPerson {
 /** Identité stable d'une proposition, pour la validation (calculée dans le navigateur). */
 export interface GKeyed {
   key?: string;
-  /** Clé de la proposition à valider d'abord (l'enfant d'un ancêtre ajouté). */
-  needs?: string;
-  needsName?: string;
+  /** Propositions à valider d'abord (l'enfant d'un ancêtre ajouté, les personnes à rattacher). */
+  needs?: { key: string; name: string }[];
 }
 
 /** Niveau de preuve d'une proposition. */
