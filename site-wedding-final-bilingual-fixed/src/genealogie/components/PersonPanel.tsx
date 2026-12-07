@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from "react";
-import { Crosshair, Image as ImageIcon, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Crosshair, GitMerge, Image as ImageIcon, X } from "lucide-react";
 import type { GMedia, GPerson } from "../types";
 import { fullName, mediaUrl, thumbUrl, years, type Family } from "../model";
 import { Avatar } from "./PersonNode";
 import ProposalBox from "./ProposalBox";
+import KinshipView from "./KinshipView";
+import { namesakes, type Kinship } from "../kinship";
 
 interface Props {
   fam: Family;
@@ -51,6 +53,9 @@ const ICONS: Record<string, string> = {
 export default function PersonPanel({ fam, p, onSelect, onCenter, onClose }: Props) {
   const [lightbox, setLightbox] = useState<GMedia | null>(null);
   const portrait = mediaUrl(p.portrait);
+  const family = useMemo(() => namesakes(fam, p), [fam, p]);
+  const [shown, setShown] = useState<{ id: number; link: Kinship } | null>(null);
+  const [all, setAll] = useState(false);
   const others = p.facts.filter((f) => !/^Sosa\s*:/.test(f));
 
   return (
@@ -85,6 +90,31 @@ export default function PersonPanel({ fam, p, onSelect, onCenter, onClose }: Pro
 
       <div className="px-6 pb-16">
         {p.proposal && <ProposalBox p={p.proposal} />}
+        {family.length > 0 && (
+          <Section title="Même famille">
+            <ul className="space-y-3">
+              {family.slice(0, all ? undefined : 3).map(({ person, link }) => (
+                <li key={person.id} className="rounded-xl border border-[var(--g-gold)] bg-white/[0.04] p-3">
+                  <p className="g-display text-base">
+                    {fullName(person)} <span className="g-accent text-sm text-[var(--g-cream-dim)]">{years(person)}</span>
+                  </p>
+                  <p className="mt-0.5 text-sm text-[var(--g-cream-dim)]">
+                    Descend aussi de {link.couple.map((id) => fullName(fam.get(id)!)).join(" et ")}
+                  </p>
+                  <button className="g-btn mt-2 !py-1" onClick={() => setShown({ id: person.id, link })}>
+                    <GitMerge size={13} /> Voir le lien
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!all && family.length > 3 && (
+              <button className="g-btn mt-3 !py-1" onClick={() => setAll(true)}>
+                Voir les {family.length - 3} autres
+              </button>
+            )}
+          </Section>
+        )}
+        {shown && <KinshipView fam={fam} ends={[p.id, shown.id]} link={shown.link} onSelect={onSelect} onClose={() => setShown(null)} />}
         {p.events.length > 0 && (
           <Section title="Événements">
             <ol className="relative ml-3 border-l border-[var(--g-line)]">
