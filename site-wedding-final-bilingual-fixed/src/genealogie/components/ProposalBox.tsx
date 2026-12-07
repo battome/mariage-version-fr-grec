@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { GConfidence, GLink, GProposal } from "../types";
 import { CONFIDENCE, KIND } from "../model";
+import ValidateButton from "./ValidateButton";
 
 export const Conf = ({ c }: { c: GConfidence }) => <span className={`g-conf is-${c}`}>{CONFIDENCE[c]}</span>;
 
@@ -31,6 +32,7 @@ export default function ProposalBox({ p }: { p: GProposal }) {
       </div>
       {p.source && <p className="mt-2 text-sm text-[var(--g-cream-dim)]">{p.source}</p>}
       <Links links={p.links} />
+      {!p.changes && <ValidateButton item={p} />}
       {p.changes?.map((c, i) => (
         <div key={i} className="mt-3 border-t border-[var(--g-line)] pt-3 first:mt-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -44,9 +46,10 @@ export default function ProposalBox({ p }: { p: GProposal }) {
           </p>
           <p className="mt-1 text-xs text-[var(--g-cream-dim)]">{c.source}</p>
           <Links links={c.links} />
+          <ValidateButton item={c} />
         </div>
       ))}
-      <p className="mt-3 text-xs italic text-[var(--g-cream-dim)]">Proposition : rien n'est modifié dans l'arbre tant que ce n'est pas validé.</p>
+      <p className="mt-3 text-xs italic text-[var(--g-cream-dim)]">Proposition : rien n'est modifié dans l'arbre tant que vous ne l'avez pas validée.</p>
     </div>
   );
 }

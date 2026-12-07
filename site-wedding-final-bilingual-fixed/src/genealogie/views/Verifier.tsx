@@ -1,15 +1,19 @@
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import type { GPerson, GVerifier } from "../types";
 import { fullName, years, type Family } from "../model";
 import Markdown from "../components/Markdown";
 import { Conf } from "../components/ProposalBox";
+import ItemList from "../components/ItemList";
+import { ValidationContext, type Item } from "../validation";
 import { BADGE } from "../components/PersonNode";
 import FreeTree from "./FreeTree";
 import VerticalTree from "./VerticalTree";
 
 interface Props {
   v: GVerifier;
-  /** L'arbre avec les propositions posées dessus. */
+  /** Toutes les propositions, validées ou non. */
+  items: Item[];
+  /** L'arbre avec les propositions restantes posées dessus. */
   fam: Family;
   focus: GPerson;
   onFocus: (id: number) => void;
@@ -20,10 +24,12 @@ interface Props {
 
 const RANK = ["acte", "fort", "moyen", "conteste", "faible"];
 
-type Tab = "rapport" | "historique" | "arbre";
+type Tab = "rapport" | "historique" | "valider" | "confirme" | "arbre";
 const TABS: { id: Tab; label: string }[] = [
   { id: "rapport", label: "Rapport" },
   { id: "historique", label: "Historique et sources" },
+  { id: "valider", label: "À valider" },
+  { id: "confirme", label: "Confirmé" },
   { id: "arbre", label: "Arbre proposé" },
 ];
 
@@ -37,8 +43,10 @@ const Legend = ({ kind, label }: { kind: keyof typeof BADGE; label: string }) =>
 );
 
 /** Onglet « À vérifier » : le rapport, l'historique des recherches et l'arbre avec les propositions. */
-export default function Verifier({ v, fam, focus, onFocus, onSelect, onClosePanel }: Props) {
+export default function Verifier({ v, items, fam, focus, onFocus, onSelect, onClosePanel }: Props) {
   const [tab, setTab] = useState<Tab>("rapport");
+  const { valides } = useContext(ValidationContext);
+  const done = items.filter((i) => valides[i.key]).length;
   const [docId, setDocId] = useState("historique");
   const [mode, setMode] = useState<"libre" | "vertical">("libre");
 
@@ -83,10 +91,11 @@ export default function Verifier({ v, fam, focus, onFocus, onSelect, onClosePane
               setTab(t.id);
             }}>
             {t.label}
+            {t.id === "confirme" && ` · ${done}`}
           </button>
         ))}
         <span className="ml-auto text-xs text-[var(--g-cream-dim)]">
-          {v.additions.length} ajouts · {v.changes.length} corrections · {v.removals.length} suppression{v.removals.length > 1 ? "s" : ""} — rien n'est appliqué à l'arbre
+          {v.additions.length} ajouts · {v.changes.length} corrections · {v.removals.length} suppression{v.removals.length > 1 ? "s" : ""} restantes · {done} validée{done > 1 ? "s" : ""}
         </span>
       </div>
 
@@ -114,6 +123,8 @@ export default function Verifier({ v, fam, focus, onFocus, onSelect, onClosePane
           </div>
         </div>
       )}
+
+      {(tab === "valider" || tab === "confirme") && <ItemList key={tab} items={items} confirmed={tab === "confirme"} onOpen={onSelect} />}
 
       {tab === "arbre" && (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
