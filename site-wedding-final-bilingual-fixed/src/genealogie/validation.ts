@@ -32,6 +32,9 @@ export function withKeys(tree: GTree, v: GVerifier): GVerifier {
   for (const a of out.additions) {
     const p = a.person.proposal!;
     p.key = keyOf(a.person.id);
+    const of = added.get(a.child)?.person ?? tree.persons[a.child];
+    const role = a.person.sex === "F" ? "mère" : a.person.sex === "M" ? "père" : "parent";
+    if (of) p.what = `Ajouter ${fullName(a.person)} à l'arbre comme ${role} de ${fullName(of)}`;
     const child = added.get(a.child);
     if (child) p.needs = [{ key: keyOf(a.child), name: fullName(child.person) }];
   }
@@ -66,9 +69,7 @@ export function listItems(tree: GTree, v: GVerifier): Item[] {
   return [
     ...v.additions.map(({ child, person }) => {
       const p = person.proposal!;
-      const of = v.additions.find((a) => a.person.id === child)?.person;
-      const role = person.sex === "F" ? "Mère" : person.sex === "M" ? "Père" : "Parent";
-      return { key: p.key!, personId: person.id, name: fullName(person), what: `${role} de ${of ? fullName(of) : name(child)}`, confidence: p.confidence, source: p.source ?? "", links: p.links ?? [], needs: p.needs };
+      return { key: p.key!, personId: person.id, name: fullName(person), what: p.what ?? `Ajouter comme parent de ${name(child)}`, confidence: p.confidence, source: p.source ?? "", links: p.links ?? [], needs: p.needs };
     }),
     ...v.changes.map((c) => ({ key: c.key!, personId: c.id, name: name(c.id), what: `${c.field} : ${c.old} → ${c.new}`, confidence: c.confidence, source: c.source, links: c.links })),
     ...v.removals.map((r) => ({ key: r.key!, personId: r.id, name: name(r.id), what: "Fiche à supprimer", confidence: r.confidence, source: r.source, links: r.links })),

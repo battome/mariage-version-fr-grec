@@ -53,7 +53,7 @@ export default function ItemList({ items, confirmed, onOpen }: { items: Item[]; 
                 {confirmed && <span className="text-xs text-[var(--g-cream-dim)]">validé le {new Date(valides[i.key]).toLocaleDateString("fr-FR")}</span>}
               </div>
               <p className="mt-1 text-sm">{i.what}</p>
-              <p className="mt-1 text-xs text-[var(--g-cream-dim)]">{i.source}</p>
+              <p className="mt-1 text-xs text-[var(--g-cream-dim)]">Preuve : {i.source}</p>
               <Links links={i.links} />
               <ValidateButton item={i} />
             </li>

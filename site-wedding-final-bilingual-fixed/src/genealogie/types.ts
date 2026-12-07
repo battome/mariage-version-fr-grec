@@ -84,6 +84,8 @@ export interface GChange extends GKeyed {
 }
 
 export interface GProposal extends GKeyed {
+  /** Ce que la validation fera, en une phrase. */
+  what?: string;
   /** ajout : personne nouvelle ; modif : fiche à corriger ; suppr : fiche à retirer ; lien : parents déjà présents dans l'arbre. */
   kind: "ajout" | "modif" | "suppr" | "lien";
   confidence: GConfidence;
