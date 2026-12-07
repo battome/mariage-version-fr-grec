@@ -30,7 +30,8 @@ export default function ProposalBox({ p }: { p: GProposal }) {
         </span>
         {!p.changes && <Conf c={p.confidence} />}
       </div>
-      {p.source && <p className="mt-2 text-sm text-[var(--g-cream-dim)]">{p.source}</p>}
+      {p.what && <p className="g-display mt-2 text-base">{p.what}</p>}
+      {p.source && <p className="mt-2 text-sm text-[var(--g-cream-dim)]">Preuve : {p.source}</p>}
       <Links links={p.links} />
       {!p.changes && <ValidateButton item={p} />}
       {p.changes?.map((c, i) => (
@@ -44,7 +45,7 @@ export default function ProposalBox({ p }: { p: GProposal }) {
             <span className="mx-1.5 text-[var(--g-gold)]">→</span>
             <span>{c.new}</span>
           </p>
-          <p className="mt-1 text-xs text-[var(--g-cream-dim)]">{c.source}</p>
+          <p className="mt-1 text-xs text-[var(--g-cream-dim)]">Preuve : {c.source}</p>
           <Links links={c.links} />
           <ValidateButton item={c} />
         </div>
