@@ -55,15 +55,15 @@ const LanguagePicker = () => {
       aria-labelledby="language-picker-title"
     >
       <div className="wedding-modal w-full max-w-md px-6 py-9 text-center shadow-2xl md:px-10">
-        <h2 id="language-picker-title" className="font-display text-2xl text-cream md:text-3xl">
-          Choisissez votre langue
+        <h2 id="language-picker-title" className="space-y-1 font-accent text-xl text-cream md:text-2xl">
+          <span className="block">Choisissez votre langue</span>
+          <span className="block" lang="el">
+            Επιλέξτε τη γλώσσα σας
+          </span>
+          <span className="block" lang="en">
+            Choose your language
+          </span>
         </h2>
-        <p className="mt-2 font-accent text-lg text-cream/80" lang="el">
-          Επιλέξτε τη γλώσσα σας
-        </p>
-        <p className="font-accent text-lg text-cream/80" lang="en">
-          Choose your language
-        </p>
 
         <div className="mt-8 flex justify-center gap-6">
           {choices.map(({ language, label, Flag }) => (
