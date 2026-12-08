@@ -17,7 +17,7 @@ const translations = {
       accommodation: "Hébergement",
       transport: "Transport",
       game: "Jeu",
-      rsvp: "RSVP",
+      rsvp: "Confirmation",
       contact: "Contact",
     },
     hero: {
@@ -142,7 +142,7 @@ const translations = {
       accommodation: "Διαμονή",
       transport: "Μεταφορά",
       game: "Παιχνίδι",
-      rsvp: "RSVP",
+      rsvp: "Επιβεβαίωση",
       contact: "Επικοινωνία",
     },
     hero: {
