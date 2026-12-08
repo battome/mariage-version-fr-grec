@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { type Language, useLanguage } from "@/lib/i18n";
 
-const CHOSEN_KEY = "wedding-language-chosen";
-
 // Drapeaux en SVG : les émojis drapeaux s'affichent en lettres sous Windows.
 const FrenchFlag = () => (
   <svg viewBox="0 0 3 2" className="h-full w-full" aria-hidden="true">
@@ -31,7 +29,7 @@ const choices: { language: Language; label: string; Flag: () => JSX.Element }[] 
 
 const LanguagePicker = () => {
   const { setLanguage } = useLanguage();
-  const [open, setOpen] = useState(() => localStorage.getItem(CHOSEN_KEY) !== "1");
+  const [open, setOpen] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +44,6 @@ const LanguagePicker = () => {
 
   const choose = (language: Language) => {
     setLanguage(language);
-    localStorage.setItem(CHOSEN_KEY, "1");
     setOpen(false);
   };
 
