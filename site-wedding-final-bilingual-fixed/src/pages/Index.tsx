@@ -9,10 +9,12 @@ import RSVPSection from "@/components/RSVPSection";
 import ContactSection from "@/components/ContactSection";
 import { LanguageProvider } from "@/lib/i18n";
 import ScrollScenery from "@/components/ScrollScenery/ScrollScenery";
+import LanguagePicker from "@/components/LanguagePicker";
 
 const Index = () => {
   return (
     <LanguageProvider>
+      <LanguagePicker />
       <div className="min-h-screen">
         <ScrollScenery />
         <div className="scenery-content">
