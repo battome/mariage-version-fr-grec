@@ -29,6 +29,19 @@ export default function genealogieDevApi(): Plugin | false {
         if (route === "logout") return send(200, { ok: true }, { "set-cookie": "genealogie_session=; Path=/; Max-Age=0" });
         if (!authed) return send(401, { error: "non connecté" });
         if (route === "session") return send(200, { ok: true });
+        if (route === "geocode") {
+          const query = new URL(req.url, "http://localhost").searchParams.get("q")?.trim();
+          if (!query || query.length > 200) return send(400, { error: "lieu invalide" });
+          try {
+            const upstream = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=0&q=${encodeURIComponent(query)}`,
+              { headers: { accept: "application/json", "accept-language": "fr", "user-agent": "mariage-version-fr-grec/1.0" } },
+            );
+            return send(upstream.status, await upstream.json());
+          } catch (e) {
+            return send(502, { error: String((e as Error).message || e) });
+          }
+        }
         if (route === "valides") {
           const f = path.join(dir, "valides.json");
           const current: Record<string, string> = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};

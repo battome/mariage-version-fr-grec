@@ -359,6 +359,218 @@ body {
   stroke-width: 1.6;
 }
 
+.g-map-view {
+  height: 100%;
+  overflow: auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+}
+
+.g-map-header,
+.g-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.g-map-header {
+  margin-bottom: 1rem;
+}
+
+.g-map-count,
+.g-map-status,
+.g-map-attribution {
+  color: var(--g-cream-dim);
+  font-size: 0.78rem;
+}
+
+.g-map-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+
+.g-map-filter[aria-pressed="true"] {
+  border-color: var(--map-category-color);
+  background: color-mix(in srgb, var(--map-category-color) 18%, transparent);
+}
+
+.g-map-swatch,
+.g-map-legend-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--map-category-color);
+}
+
+.g-map-year-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--g-cream-dim);
+  font-size: 0.8rem;
+}
+
+.g-map-year-input {
+  width: 5.2rem;
+  box-sizing: border-box;
+  border: 1px solid var(--g-line);
+  border-radius: 999px;
+  padding: 0.42rem 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--g-cream);
+  font: inherit;
+  outline: none;
+}
+
+.g-map-year-input:focus {
+  border-color: var(--g-gold);
+  box-shadow: 0 0 0 3px rgba(214, 184, 120, 0.15);
+}
+
+.g-map-year-input::placeholder {
+  color: rgba(246, 239, 226, 0.45);
+}
+
+.g-map-status {
+  min-height: 1.1rem;
+  margin-bottom: 0.45rem;
+}
+
+.g-map-canvas {
+  position: relative;
+  overflow: hidden;
+  min-height: min(52vw, 31rem);
+  border: 1px solid var(--g-line);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 30%, rgba(52, 94, 125, 0.2), rgba(11, 16, 32, 0.72) 70%);
+}
+
+.g-map-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.g-map-sphere {
+  fill: rgba(58, 112, 145, 0.22);
+  stroke: rgba(214, 184, 120, 0.42);
+  stroke-width: 1;
+}
+
+.g-map-country {
+  fill: rgba(246, 239, 226, 0.12);
+  stroke: rgba(246, 239, 226, 0.22);
+  stroke-width: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+
+.g-map-graticule {
+  fill: none;
+  stroke: rgba(246, 239, 226, 0.1);
+  stroke-width: 0.55;
+}
+
+.g-map-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.g-map-point {
+  stroke: var(--g-ink);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+  transition: r 0.15s ease, stroke-width 0.15s ease;
+}
+
+.g-map-point-ring {
+  fill: none;
+  stroke-width: 0.9;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.g-map-marker:hover .g-map-point,
+.g-map-marker:focus .g-map-point {
+  r: 7;
+  stroke-width: 2;
+}
+
+.g-map-point.is-birth,
+.g-map-legend-dot.is-birth { fill: var(--g-gold); background: var(--g-gold); }
+.g-map-point.is-death,
+.g-map-legend-dot.is-death { fill: #cf7e73; background: #cf7e73; }
+.g-map-point.is-marriage,
+.g-map-legend-dot.is-marriage { fill: var(--g-terracotta); background: var(--g-terracotta); }
+.g-map-point.is-baptism,
+.g-map-legend-dot.is-baptism { fill: var(--g-sea); background: var(--g-sea); }
+.g-map-point.is-military,
+.g-map-legend-dot.is-military { fill: var(--g-olive); background: var(--g-olive); }
+.g-map-point.is-other,
+.g-map-legend-dot.is-other { fill: #b59acb; background: #b59acb; }
+.g-map-point-ring.is-birth { stroke: var(--g-gold); }
+.g-map-point-ring.is-death { stroke: #cf7e73; }
+.g-map-point-ring.is-marriage { stroke: var(--g-terracotta); }
+.g-map-point-ring.is-baptism { stroke: var(--g-sea); }
+.g-map-point-ring.is-military { stroke: var(--g-olive); }
+.g-map-point-ring.is-other { stroke: #b59acb; }
+
+.g-map-empty {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: var(--g-cream-dim);
+  text-align: center;
+}
+
+.g-map-footer {
+  margin-top: 0.8rem;
+}
+
+.g-map-legend {
+  display: flex;
+  gap: 0.7rem 1rem;
+  flex-wrap: wrap;
+  color: var(--g-cream-dim);
+  font-size: 0.75rem;
+}
+
+.g-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.g-map-retry {
+  font-size: 0.75rem;
+}
+
+.g-map-attribution {
+  margin: 0.7rem 0 0;
+  font-size: 0.68rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 720px) {
+  .g-map-view {
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .g-map-canvas {
+    min-height: 0;
+  }
+
+  .g-map-controls .g-btn {
+    font-size: 0.76rem;
+    padding-inline: 0.65rem;
+  }
+}
+
 .g-link.is-strong {
   stroke: rgba(214, 184, 120, 0.6);
 }

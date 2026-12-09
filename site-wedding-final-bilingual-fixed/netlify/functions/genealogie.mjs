@@ -114,6 +114,23 @@ export default async (req) => {
 
   if (route === "session") return json({ ok: true });
 
+  if (route === "geocode" && req.method === "GET") {
+    const query = new URL(req.url).searchParams.get("q")?.trim();
+    if (!query || query.length > 200) return json({ error: "lieu invalide" }, 400);
+    try {
+      const upstream = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=0&q=${encodeURIComponent(query)}`,
+        { headers: { accept: "application/json", "accept-language": "fr", "user-agent": "mariage-version-fr-grec/1.0" } },
+      );
+      return new Response(await upstream.text(), {
+        status: upstream.status,
+        headers: { "content-type": "application/json", "cache-control": "private, max-age=86400" },
+      });
+    } catch (e) {
+      return json({ error: String(e?.message || e) }, 502);
+    }
+  }
+
   // Les validations vivent à part : un nouveau versement de l'arbre ne les efface pas.
   if (route === "valides") {
     const current = (await store.get("valides.json", { type: "json", consistency: "strong" })) || {};

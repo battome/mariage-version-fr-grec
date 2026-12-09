@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardCheck, GitFork, LayoutList, LogOut, Network, Search, SunMedium } from "lucide-react";
+import { ClipboardCheck, GitFork, LayoutList, LogOut, MapPinned, Network, Search, SunMedium } from "lucide-react";
 import { hasSession, loadTree, loadValides, loadVerifier, logout, saveValides, type Valides } from "./api";
 import { applyValidated, dependents, listItems, remaining, ValidationContext, withKeys } from "./validation";
 import { Family, fullName, matches, mergeProposals, years } from "./model";
@@ -12,14 +12,16 @@ import FanChart from "./views/FanChart";
 import FreeTree from "./views/FreeTree";
 import Directory from "./views/Directory";
 import Verifier from "./views/Verifier";
+import EventMap from "./views/EventMap";
 
-type View = "vertical" | "fan" | "free" | "directory" | "verifier";
+type View = "vertical" | "fan" | "free" | "directory" | "map" | "verifier";
 
 const VIEWS: { id: View; label: string; icon: typeof Network }[] = [
   { id: "vertical", label: "Vertical", icon: Network },
   { id: "fan", label: "Éventail", icon: SunMedium },
   { id: "free", label: "Arbre libre", icon: GitFork },
   { id: "directory", label: "Répertoire", icon: LayoutList },
+  { id: "map", label: "Carte", icon: MapPinned },
 ];
 
 const readHash = () => {
@@ -259,6 +261,7 @@ export default function App() {
         {view === "fan" && <FanChart fam={fam} focus={focus} generations={fanGen} onSelect={select} />}
         {view === "free" && <FreeTree fam={fam} focus={focus} mode={freeMode} onSelect={select} />}
         {view === "directory" && <Directory fam={fam} query={query} onSelect={select} />}
+        {view === "map" && <EventMap fam={fam} onSelect={select} />}
         {view === "verifier" && proposed && verifier && (
           <Verifier v={todo!} items={items} fam={proposed} focus={proposed.get(vFocusId) ?? proposed.get(tree!.rootId)!} onFocus={setVFocusId} onSelect={select} onClosePanel={() => setPanelId(null)} />
         )}

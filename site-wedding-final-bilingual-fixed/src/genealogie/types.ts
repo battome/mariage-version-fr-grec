@@ -8,6 +8,8 @@ export interface GEvent {
   /** Année, pour trier et pour les étiquettes courtes. */
   year?: number;
   place?: string;
+  /** Coordonnées facultatives, lorsqu'un lieu a été vérifié manuellement. */
+  coordinates?: { lat: number; lon: number };
   /** Note attachée à l'événement (église, témoins…). */
   note?: string;
   /** Autres personnes nommées dans l'événement (conjoint, témoins). */
