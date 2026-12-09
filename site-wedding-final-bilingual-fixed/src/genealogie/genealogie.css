@@ -456,6 +456,14 @@ body {
   height: auto;
 }
 
+.g-map-zoom-controls {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
 .g-map-sphere {
   fill: rgba(58, 112, 145, 0.22);
   stroke: rgba(214, 184, 120, 0.42);
@@ -501,7 +509,7 @@ body {
 
 .g-map-marker:hover .g-map-point,
 .g-map-marker:focus .g-map-point {
-  r: 7;
+  r: 5.4;
   stroke-width: 2;
 }
 

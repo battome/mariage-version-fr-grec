@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { LocateFixed, ZoomIn, ZoomOut } from "lucide-react";
 import { feature } from "topojson-client";
 import { geoCentroid, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import world from "world-atlas/countries-110m.json";
@@ -161,6 +162,7 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
   const [selected, setSelected] = useState<Set<Category>>(() => new Set(CATEGORY_ORDER));
   const [yearFrom, setYearFrom] = useState("");
   const [yearTo, setYearTo] = useState("");
+  const [zoom, setZoom] = useState(1);
 
   const events = useMemo<MapEvent[]>(
     () =>
@@ -345,29 +347,42 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="event-map-title event-map-description">
           <desc id="event-map-description">Carte mondiale des événements familiaux filtrés. Chaque point peut ouvrir la fiche de la personne concernée.</desc>
           <path className="g-map-sphere" d={path({ type: "Sphere" } as GeoPermissibleObjects) || undefined} />
-          {worldCountries.map((country, index) => <path key={index} className="g-map-country" d={path(country as GeoPermissibleObjects) || undefined} />)}
-          <path className="g-map-graticule" d={path({ type: "Sphere" } as GeoPermissibleObjects) || undefined} />
-          {projectedEvents.map(({ event, x, y }) => (
-            <g
-              key={event.key}
-              className="g-map-marker"
-              role="button"
-              tabIndex={0}
-              aria-label={`${event.event.type}, ${event.place}, ${event.person.first} ${event.person.last}`}
-              onClick={() => onSelect(event.person.id)}
-              onKeyDown={(keyboardEvent) => {
-                if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
-                  keyboardEvent.preventDefault();
-                  onSelect(event.person.id);
-                }
-              }}
-            >
-              <circle className={`g-map-point is-${event.category}${event.approximate ? " is-approximate" : ""}`} cx={x} cy={y} r={5.5} />
-              <circle className={`g-map-point-ring is-${event.category}`} cx={x} cy={y} r={8.5} />
-              <title>{`${event.event.type} · ${event.place}${event.year ? ` · ${event.year}` : ""} · ${event.person.first} ${event.person.last}${event.approximate ? " · position approximative" : ""}`}</title>
-            </g>
-          ))}
+          <g transform={`translate(${(MAP_WIDTH * (1 - zoom)) / 2} ${(MAP_HEIGHT * (1 - zoom)) / 2}) scale(${zoom})`}>
+            {worldCountries.map((country, index) => <path key={index} className="g-map-country" d={path(country as GeoPermissibleObjects) || undefined} />)}
+            <path className="g-map-graticule" d={path({ type: "Sphere" } as GeoPermissibleObjects) || undefined} />
+            {projectedEvents.map(({ event, x, y }) => (
+              <g
+                key={event.key}
+                className="g-map-marker"
+                role="button"
+                tabIndex={0}
+                aria-label={`${event.event.type}, ${event.place}, ${event.person.first} ${event.person.last}`}
+                onClick={() => onSelect(event.person.id)}
+                onKeyDown={(keyboardEvent) => {
+                  if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") {
+                    keyboardEvent.preventDefault();
+                    onSelect(event.person.id);
+                  }
+                }}
+              >
+                <circle className={`g-map-point is-${event.category}${event.approximate ? " is-approximate" : ""}`} cx={x} cy={y} r={4.2} />
+                <circle className={`g-map-point-ring is-${event.category}`} cx={x} cy={y} r={6.5} />
+                <title>{`${event.event.type} · ${event.place}${event.year ? ` · ${event.year}` : ""} · ${event.person.first} ${event.person.last}${event.approximate ? " · position approximative" : ""}`}</title>
+              </g>
+            ))}
+          </g>
         </svg>
+        <div className="g-map-zoom-controls" aria-label="Contrôles de zoom">
+          <button className="g-icon-btn" type="button" aria-label="Agrandir la carte" onClick={() => setZoom((value) => Math.min(4, value + 0.5))}>
+            <ZoomIn size={16} />
+          </button>
+          <button className="g-icon-btn" type="button" aria-label="Réduire la carte" onClick={() => setZoom((value) => Math.max(1, value - 0.5))}>
+            <ZoomOut size={16} />
+          </button>
+          <button className="g-icon-btn" type="button" aria-label="Réinitialiser le zoom" onClick={() => setZoom(1)}>
+            <LocateFixed size={15} />
+          </button>
+        </div>
         {!geocoding && visibleEvents.length === 0 && <p className="g-map-empty">Aucun événement ne correspond à ces filtres.</p>}
       </div>
 
