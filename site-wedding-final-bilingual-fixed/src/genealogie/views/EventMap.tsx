@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { feature } from "topojson-client";
-import { geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
+import { geoCentroid, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import world from "world-atlas/countries-110m.json";
 import type { Family } from "../model";
 import type { GEvent, GPerson } from "../types";
@@ -43,6 +43,75 @@ const normalize = (value: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const LOCAL_PLACES: Record<string, Coordinates> = {
+  paris: { lat: 48.8566, lon: 2.3522 },
+  saumur: { lat: 47.2601, lon: -0.0769 },
+  angers: { lat: 47.4784, lon: -0.5632 },
+  nantes: { lat: 47.2184, lon: -1.5536 },
+  rennes: { lat: 48.1173, lon: -1.6778 },
+  tours: { lat: 47.3941, lon: 0.6848 },
+  poitiers: { lat: 46.5802, lon: 0.3404 },
+  bordeaux: { lat: 44.8378, lon: -0.5792 },
+  toulouse: { lat: 43.6047, lon: 1.4442 },
+  lyon: { lat: 45.764, lon: 4.8357 },
+  marseille: { lat: 43.2965, lon: 5.3698 },
+  athenes: { lat: 37.9838, lon: 23.7275 },
+  athina: { lat: 37.9838, lon: 23.7275 },
+  thessalonique: { lat: 40.6401, lon: 22.9444 },
+  salonique: { lat: 40.6401, lon: 22.9444 },
+  patras: { lat: 38.2466, lon: 21.7346 },
+};
+
+const COUNTRY_ALIASES: Record<string, string> = {
+  france: "france",
+  francais: "france",
+  grece: "greece",
+  greece: "greece",
+  belgique: "belgium",
+  belgium: "belgium",
+  espagne: "spain",
+  spain: "spain",
+  portugal: "portugal",
+  italie: "italy",
+  italy: "italy",
+  suisse: "switzerland",
+  switzerland: "switzerland",
+  allemagne: "germany",
+  germany: "germany",
+  angleterre: "united kingdom",
+  "royaume uni": "united kingdom",
+  "united kingdom": "united kingdom",
+  irlande: "ireland",
+  ireland: "ireland",
+  canada: "canada",
+  "etats unis": "united states of america",
+  usa: "united states of america",
+  "united states": "united states of america",
+  maroc: "morocco",
+  morocco: "morocco",
+  algerie: "algeria",
+  algeria: "algeria",
+  tunisie: "tunisia",
+  tunisia: "tunisia",
+};
+
+const countryCentroids = new Map(
+  worldCountries.flatMap((country) => {
+    const name = (country.properties as { name?: string } | null)?.name;
+    if (!name) return [];
+    const [lon, lat] = geoCentroid(country as GeoPermissibleObjects);
+    return [[normalize(name), { lat, lon }] as const];
+  }),
+);
+
+const approximateCoordinates = (place: string): Coordinates | undefined => {
+  const value = normalize(place);
+  const exact = Object.entries(LOCAL_PLACES).find(([name]) => new RegExp(`(^|[^a-z])${name}([^a-z]|$)`).test(value));
+  if (exact) return exact[1];
+  const country = Object.entries(COUNTRY_ALIASES).find(([alias]) => new RegExp(`(^|[^a-z])${alias}([^a-z]|$)`).test(value))?.[1];
+  return country ? countryCentroids.get(country) : undefined;
+};
+
 const categoryOf = (type: string): Category => {
   const value = normalize(type);
   if (/bapt|communion|confirmation/.test(value)) return "baptism";
@@ -75,6 +144,7 @@ type MapEvent = {
   year?: number;
   place: string;
   coordinates?: Coordinates;
+  approximate?: boolean;
 };
 
 type EventMapProps = {
@@ -165,7 +235,11 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
   const locatedEvents = useMemo(
     () =>
       events
-        .map((event) => ({ ...event, coordinates: event.coordinates ?? (event.place ? geocodes[normalize(event.place)] ?? undefined : undefined) }))
+        .map((event) => {
+          const exact = event.coordinates ?? (event.place ? geocodes[normalize(event.place)] ?? undefined : undefined);
+          const approximate = !exact && event.place ? approximateCoordinates(event.place) : undefined;
+          return { ...event, coordinates: exact ?? approximate, approximate: Boolean(!exact && approximate) };
+        })
         .filter((event): event is MapEvent & { coordinates: Coordinates } => Boolean(event.coordinates)),
     [events, geocodes],
   );
@@ -288,9 +362,9 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
                 }
               }}
             >
-              <circle className={`g-map-point is-${event.category}`} cx={x} cy={y} r={5.5} />
+              <circle className={`g-map-point is-${event.category}${event.approximate ? " is-approximate" : ""}`} cx={x} cy={y} r={5.5} />
               <circle className={`g-map-point-ring is-${event.category}`} cx={x} cy={y} r={8.5} />
-              <title>{`${event.event.type} · ${event.place}${event.year ? ` · ${event.year}` : ""} · ${event.person.first} ${event.person.last}`}</title>
+              <title>{`${event.event.type} · ${event.place}${event.year ? ` · ${event.year}` : ""} · ${event.person.first} ${event.person.last}${event.approximate ? " · position approximative" : ""}`}</title>
             </g>
           ))}
         </svg>
@@ -309,7 +383,7 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
           </button>
         )}
       </div>
-      <p className="g-map-attribution">Contours : Natural Earth · lieux : OpenStreetMap / Nominatim</p>
+      <p className="g-map-attribution">Contours : Natural Earth · lieux : OpenStreetMap / Nominatim · les points pâles sont approximatifs</p>
     </section>
   );
 }

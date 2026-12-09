@@ -494,6 +494,11 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
+.g-map-point.is-approximate {
+  opacity: 0.58;
+  stroke-dasharray: 1.5 1.5;
+}
+
 .g-map-marker:hover .g-map-point,
 .g-map-marker:focus .g-map-point {
   r: 7;
