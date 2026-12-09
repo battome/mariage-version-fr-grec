@@ -231,7 +231,9 @@ export default function EventMap({ fam, onSelect }: EventMapProps) {
           <h2 id="event-map-title" className="g-display text-2xl">Événements dans le monde</h2>
         </div>
         <p className="g-map-count" aria-live="polite">
-          {visibleEvents.length} événement{visibleEvents.length === 1 ? "" : "s"} affiché{visibleEvents.length === 1 ? "" : "s"}
+          {geocoding
+            ? `Carte en préparation · ${geocoding.done}/${geocoding.total} lieux traités`
+            : `${visibleEvents.length} événement${visibleEvents.length === 1 ? "" : "s"} affiché${visibleEvents.length === 1 ? "" : "s"}`}
         </p>
       </div>
 
